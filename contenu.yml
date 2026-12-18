@@ -143,6 +143,12 @@ categories:
         lien: "https://www.youtube.com/watch?v=rPYEghf6EN4"
         image: "images/projets/creasila-pub.jpg"
 
+      - titre: "Projet d'étude"
+        client: "Le Gueuleton - Castelnaudary"
+        roles: [Prise son, Mixage son, Photographe]
+        lien: "https://youtu.be/8RMV4k4c_Gc"
+        image: ""
+
   - id: "image"
     titre: "Image"
     description: "Montage, cadrage, motion design et DA."
@@ -194,3 +200,43 @@ categories:
         roles: [Montage, Motion Design, DA]
         lien: "https://www.youtube.com/watch?v=6bRGHKrO4_M"
         image: "images/projets/delayfish-tuto-travis-scott.jpg"
+
+
+# ============================================================
+#  PHOTOS
+#  Section placée après les projets, juste avant Contact.
+#  Les photos sont regroupées par client.
+#
+#  Pour AJOUTER UNE PHOTO :
+#  1. Envoie le fichier JPEG original (sans le compresser) dans
+#     images/photos/originaux/ (nom sans espace ni accent).
+#  2. Ajoute son nom dans la liste "images" du bon client ci-dessous.
+#  La vignette (version légère pour la grille) est facultative : sans elle,
+#  le site affiche l'original, plus lent à charger. Jarvis peut la créer
+#  dans images/photos/vignettes/ avec le même nom.
+#
+#  Pour un NOUVEAU CLIENT : copie un bloc qui commence par "- client:".
+#  Pour cacher la section : vide les listes ou mets des # devant.
+# ============================================================
+
+photos:
+  titre: "Photos"
+  description: "Une sélection de mes photos. Clique sur une image pour l'ouvrir en grand."
+  series:
+    - client: "UNDR"
+      images:
+        - "undr-blu-9595.jpg"
+        - "undr-blu-2-9618.jpg"
+        - "undr-blu-9655.jpg"
+        - "undr-blu-9662.jpg"
+        - "undr-blu-9664.jpg"
+        - "undr-blu-9668.jpg"
+        - "undr-blu-02-9671.jpg"
+        - "undr-blu-9677.jpg"
+        - "undr-cap-golf-00009.jpg"
+        - "undr-cap-golf-00011.jpg"
+        - "undr-cap-golf-00016.jpg"
+        - "undr-cap-golf-09767.jpg"
+        - "undr-cap-golf-09817.jpg"
+        - "undr-cap-golf-09818.jpg"
+        - "undr-cap-golf-09823.jpg"

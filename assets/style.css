@@ -164,6 +164,37 @@ a.carte:hover .roles { border-color: var(--vert-clair); }
 }
 .aucun { margin-top: 48px; color: var(--beige-doux); }
 
+/* ===== Photos ===== */
+.serie { margin-top: 48px; }
+.serie-client { font-size: clamp(28px, 4vw, 40px); color: var(--beige); margin-bottom: 20px; display: flex; align-items: center; gap: 14px; }
+.serie-client::before { content: ""; width: 28px; height: 3px; background: var(--vert); }
+.galerie { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+.photo { display: block; aspect-ratio: 2 / 3; border-radius: 14px; overflow: hidden; background: var(--noir-2); border: 2px solid transparent; transition: border-color .2s; cursor: zoom-in; }
+.photo img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s; }
+.photo:hover { border-color: var(--vert); }
+.photo:hover img { transform: scale(1.03); }
+@media (max-width: 600px) { .galerie { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .photo { border-radius: 10px; } }
+
+body.bloque { overflow: hidden; }
+.visionneuse { position: fixed; inset: 0; z-index: 200; background: rgba(10, 11, 10, .97); display: flex; align-items: center; justify-content: center; padding: 64px 72px 24px; }
+.visionneuse[hidden] { display: none; }
+.v-img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 6px; user-select: none; }
+.v-haut { position: absolute; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: 20px; padding: 14px 20px; }
+.v-info { flex: 1; font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: var(--beige-doux); }
+.v-original { font-size: 14px; font-weight: 500; color: var(--beige); border: 1px solid var(--vert); border-radius: 999px; padding: 6px 14px; }
+.v-original:hover { background: var(--vert); }
+.v-fermer, .v-nav { background: none; border: 0; color: var(--beige); cursor: pointer; font-family: var(--corps); line-height: 1; }
+.v-fermer { font-size: 36px; font-weight: 200; padding: 0 6px; }
+.v-nav { position: absolute; top: 50%; transform: translateY(-50%); font-size: 56px; font-weight: 200; padding: 20px 16px; opacity: .7; }
+.v-nav:hover { opacity: 1; color: var(--vert-clair); }
+.v-prec { left: 4px; }
+.v-suiv { right: 4px; }
+@media (max-width: 600px) {
+  .visionneuse { padding: 60px 8px 16px; }
+  .v-nav { display: none; }
+  .v-original { font-size: 12px; padding: 5px 10px; }
+}
+
 /* ===== Contact ===== */
 .contact { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 80px); margin-top: 40px; }
 .coord { display: flex; flex-direction: column; gap: 28px; }

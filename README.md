@@ -76,6 +76,13 @@ Chaque élément de `categories:` est une section de la page, avec son lien dans
 
 Ajoute `# ` au début de chacune de ses lignes (comme pour Mobilypass, en cours de montage). Retire les `# ` pour le faire réapparaître.
 
+### Ajouter une photo (section Photos)
+
+1. Exporte la photo en JPEG qualité maximale (pas de RAW), moins de 25 Mo, nom sans espace ni accent : `client-lieu-001.jpg`.
+2. Sur GitHub, ouvre `images/photos/originaux`, **Add file** > **Upload files**, glisse la photo, **Commit changes**. Ce fichier n'est jamais modifié : c'est lui qui s'affiche en grand.
+3. Dans `contenu.yml`, partie `photos:`, ajoute son nom dans la liste `images` du bon client.
+4. Facultatif mais conseillé : une vignette (version légère, 900 px de large) du même nom dans `images/photos/vignettes`. Sans elle, la grille charge l'original, plus lentement. Jarvis peut la fabriquer.
+
 ### Changer l'ordre des projets
 
 Le premier projet de la liste s'affiche en premier. Déplace simplement les blocs.

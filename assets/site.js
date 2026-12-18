@@ -38,11 +38,15 @@ function plateforme(url) {
 function imageProjet(p) {
   if (p.image) return p.image;
   const id = idYoutube(p.lien);
-  return id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : null;
+  return id ? `https://i.ytimg.com/vi/${id}/maxresdefault.jpg` : null;
 }
 
 function categoriesVisibles(c) {
   return (c.categories || []).filter((cat) => Array.isArray(cat.projets) && cat.projets.length > 0);
+}
+
+function seriesPhotos(c) {
+  return (c.photos?.series || []).filter((s) => Array.isArray(s.images) && s.images.length > 0);
 }
 
 // ---------- En-tête et pied de page ----------
@@ -52,6 +56,7 @@ function entete(c) {
     { id: "accueil", txt: "Accueil" },
     { id: "qui-suis-je", txt: "Qui suis-je" },
     ...categoriesVisibles(c).map((cat) => ({ id: cat.id, txt: cat.titre })),
+    ...(seriesPhotos(c).length ? [{ id: "photos", txt: c.photos.titre || "Photos" }] : []),
     { id: "contact", txt: "Contact" }
   ];
   $("#entete").innerHTML = `
@@ -151,7 +156,7 @@ function carte(p) {
   return `
     <${tag} class="carte"${attrs}>
       <div class="carte-img">
-        ${img ? `<img src="${esc(img)}" alt="${esc(p.titre)}" loading="lazy">` : `<div class="carte-vide">${esc((window.__site || {}).marque || "")}</div>`}
+        ${img ? `<img src="${esc(img)}" alt="${esc(p.titre)}" loading="lazy" onerror="if(this.src.includes('maxresdefault'))this.src=this.src.replace('maxresdefault','hqdefault')">` : `<div class="carte-vide">${esc((window.__site || {}).marque || "")}</div>`}
         ${pf ? `<span class="plateforme">${pf.icone}${pf.nom}</span>` : ""}
       </div>
       <div class="carte-titre">
@@ -169,6 +174,84 @@ function sectionCategorie(cat) {
       <p class="sous-titre">${esc(cat.description)}</p>
       <div class="grille">${cat.projets.map(carte).join("")}</div>
     </section>`;
+}
+
+// Grille : vignettes légères. Visionneuse : fichier original, intact.
+function sectionPhotos(c) {
+  const series = seriesPhotos(c);
+  if (!series.length) return "";
+  const p = c.photos;
+  return `
+    <section id="photos">
+      <h2 class="titre-section">${esc(p.titre || "Photos")}</h2>
+      <p class="sous-titre">${esc(p.description)}</p>
+      ${series.map((s) => `
+        <div class="serie">
+          <h3 class="serie-client">${esc(s.client)}</h3>
+          <div class="galerie">
+            ${s.images.map((f) => `
+              <a class="photo" href="images/photos/originaux/${esc(f)}" data-client="${esc(s.client)}">
+                <img src="images/photos/vignettes/${esc(f)}" alt="Photo ${esc(s.client)}" loading="lazy"
+                  onerror="if(!this.src.includes('/originaux/'))this.src=this.closest('a').href">
+              </a>`).join("")}
+          </div>
+        </div>`).join("")}
+    </section>`;
+}
+
+function visionneuse() {
+  const photos = [...document.querySelectorAll("a.photo")];
+  if (!photos.length) return;
+  const v = document.createElement("div");
+  v.className = "visionneuse";
+  v.hidden = true;
+  v.innerHTML = `
+    <div class="v-haut">
+      <span class="v-info"></span>
+      <a class="v-original" target="_blank" rel="noopener">Pleine résolution ↗</a>
+      <button class="v-fermer" aria-label="Fermer">×</button>
+    </div>
+    <button class="v-nav v-prec" aria-label="Photo précédente">‹</button>
+    <img class="v-img" alt="">
+    <button class="v-nav v-suiv" aria-label="Photo suivante">›</button>`;
+  document.body.appendChild(v);
+  const img = v.querySelector(".v-img");
+  let i = 0;
+
+  function montrer(n) {
+    i = (n + photos.length) % photos.length;
+    const a = photos[i];
+    // la vignette s'affiche tout de suite, l'original la remplace dès qu'il est chargé
+    img.src = a.querySelector("img").currentSrc;
+    const hd = new Image();
+    hd.onload = () => { if (photos[i] === a) img.src = a.href; };
+    hd.src = a.href;
+    v.querySelector(".v-info").textContent = `${a.dataset.client} · ${i + 1} / ${photos.length}`;
+    v.querySelector(".v-original").href = a.href;
+    new Image().src = photos[(i + 1) % photos.length].href;
+  }
+  function ouvrir(n) { v.hidden = false; document.body.classList.add("bloque"); montrer(n); }
+  function fermer() { v.hidden = true; document.body.classList.remove("bloque"); img.removeAttribute("src"); }
+
+  photos.forEach((a, n) => a.addEventListener("click", (e) => { e.preventDefault(); ouvrir(n); }));
+  v.querySelector(".v-fermer").addEventListener("click", fermer);
+  v.querySelector(".v-prec").addEventListener("click", () => montrer(i - 1));
+  v.querySelector(".v-suiv").addEventListener("click", () => montrer(i + 1));
+  v.addEventListener("click", (e) => { if (e.target === v) fermer(); });
+  document.addEventListener("keydown", (e) => {
+    if (v.hidden) return;
+    if (e.key === "Escape") fermer();
+    if (e.key === "ArrowLeft") montrer(i - 1);
+    if (e.key === "ArrowRight") montrer(i + 1);
+  });
+  let x0 = null;
+  v.addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+  v.addEventListener("touchend", (e) => {
+    if (x0 === null) return;
+    const dx = e.changedTouches[0].clientX - x0;
+    if (Math.abs(dx) > 50) montrer(dx < 0 ? i + 1 : i - 1);
+    x0 = null;
+  });
 }
 
 function sectionContact(c) {
@@ -226,9 +309,11 @@ async function demarrer() {
     sectionAccueil(c),
     sectionApropos(c),
     ...categoriesVisibles(c).map(sectionCategorie),
+    sectionPhotos(c),
     sectionContact(c)
   ].join("");
   suivreSections();
+  visionneuse();
   // le contenu est construit après le chargement : on rejoue le lien #ancre éventuel
   if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
 }
